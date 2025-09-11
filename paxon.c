@@ -1,4 +1,4 @@
-// paxon.c — single binary: acceptor + CLI (kv/cfg/dump)
+// paxon.c — CASPaxos single binary: acceptor + CLI (kv/cfg/dump)
 // - Big-endian wire, UDP
 // - HLC folded into ballots
 // - effective_promise = max(promise, accepted.ballot)
@@ -9,24 +9,24 @@
 // - Namespaces: NS_CFG='c' (single config key), NS_DATA='d' (user keys)
 //
 // Build (macOS/Homebrew):
-//   clang -std=c11 -O2 caspaxos.c -o caspaxos \
+//   clang -std=c11 -O2 paxon.c -o paxon \
 //     -I/opt/homebrew/include -L/opt/homebrew/lib \
 //     -lrocksdb -lsnappy -llz4 -lzstd -lbz2 -lz -lpthread -lc++
 //
 // Build (Linux):
-//   gcc -std=c11 -O2 caspaxos.c -o caspaxos \
+//   gcc -std=c11 -O2 paxon.c -o paxon \
 //     -lrocksdb -lz -lbz2 -lsnappy -llz4 -lzstd -lpthread -ldl
 //
 // Usage:
 //   Acceptors:
-//     ./caspaxos acceptor --db db1 --bind 127.0.0.1:9000 [--seed 127.0.0.1:9001 ...]
+//     ./paxon acceptor --db db1 --bind 127.0.0.1:9000 [--seed 127.0.0.1:9001 ...]
 //   CLI (uses UDP directly):
-//     ./caspaxos kv set <key> <value> <seed1> [seed..]
-//     ./caspaxos kv get <key>         <seed1> [seed..]
-//     ./caspaxos cfg set "<cfg_text>" <seed1> [seed..]
-//     ./caspaxos cfg get              <seed1> [seed..]
+//     ./paxon kv set <key> <value> <seed1> [seed..]
+//     ./paxon kv get <key>         <seed1> [seed..]
+//     ./paxon cfg set "<cfg_text>" <seed1> [seed..]
+//     ./paxon cfg get              <seed1> [seed..]
 //   Dump local RocksDB (debug):
-//     ./caspaxos dump --db db1
+//     ./paxon dump --db db1
 //
 // Config value (human-readable), replicated under key {'c'}:
 //   epoch=2
@@ -1602,7 +1602,7 @@ int main(int argc, char **argv)
   // -------- acceptor mode --------
   if (!strcmp(mode, "acceptor"))
   {
-    const char *db = "./caspaxos.db";
+    const char *db = "./paxon.db";
     const char *ip = "0.0.0.0";
     uint16_t port = 9000;
     peers_t seeds = {0};
